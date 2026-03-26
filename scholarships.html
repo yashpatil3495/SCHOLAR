@@ -1,0 +1,255 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scholarships - ScholarHub</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-brand"><i class="fas fa-graduation-cap"></i> Scholar<span>Hub</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html" class="nav-link" data-i18n="nav_home">Home</a>
+      <a href="scholarships.html" class="nav-link active" data-i18n="nav_scholarships">Scholarships</a>
+      <a href="dashboard.html" class="nav-link" data-i18n="nav_dashboard">Dashboard</a>
+      <a href="assistant.html" class="nav-link" data-i18n="nav_assistant">Assistant</a>
+      <a href="documents.html" class="nav-link" data-i18n="nav_documents">Documents</a>
+    </div>
+    <div class="nav-right">
+      <div class="lang-selector">
+        <button class="lang-btn" id="langToggle" title="Change Language">EN</button>
+        <div class="lang-dropdown" id="langDropdown">
+          <button class="lang-option" data-lang="en">English</button>
+          <button class="lang-option" data-lang="hi">हिंदी</button>
+          <button class="lang-option" data-lang="mr">मराठी</button>
+        </div>
+      </div>
+      <button class="nav-notif" id="notifBtn" title="Notifications"><i class="fas fa-bell"></i><span class="badge" id="notifBadge">0</span></button>
+      <a href="login.html" class="nav-user" id="navUser"><span class="avatar" id="userAvatar"><i class="fas fa-user"></i></span><span id="userName" data-i18n="nav_login">Login</span></a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- NOTIFICATION PANEL -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-header">
+      <h4><i class="fas fa-bell"></i> <span data-i18n="notif_title">Notifications</span></h4>
+      <button class="notif-close" id="notifClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="notifList" class="notif-list"></div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="main-content">
+    <!-- PAGE HEADER -->
+    <section class="page-header">
+      <h1 data-i18n="sch_title">Explore Scholarships</h1>
+      <p data-i18n="sch_subtitle">150+ opportunities to pursue your dreams</p>
+    </section>
+
+    <!-- FILTERS & SEARCH -->
+    <section class="section">
+      <div class="filters-container">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Search scholarships..." data-i18n-placeholder="search_placeholder">
+          <button id="clearSearch" class="clear-btn"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div class="filters-row">
+          <div class="filter-group">
+            <label data-i18n="filter_type">Type</label>
+            <select id="typeFilter">
+              <option value="">All Types</option>
+              <option value="gov">Government</option>
+              <option value="private">Private</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label data-i18n="filter_field">Field</label>
+            <select id="fieldFilter">
+              <option value="">All Fields</option>
+              <option value="general">General</option>
+              <option value="engineering">Engineering</option>
+              <option value="science">Science</option>
+              <option value="medical">Medical</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label data-i18n="filter_deadline">Deadline</label>
+            <select id="deadlineFilter">
+              <option value="">Any Time</option>
+              <option value="7">Within 7 days</option>
+              <option value="30">Within 30 days</option>
+              <option value="90">Within 90 days</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label data-i18n="filter_difficulty">Difficulty</label>
+            <select id="difficultyFilter">
+              <option value="">Any Difficulty</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+
+          <button id="resetFilters" class="btn btn-sm btn-outline" data-i18n="reset_filters">Reset Filters</button>
+        </div>
+
+        <div class="view-toggle">
+          <button class="view-btn active" id="gridViewBtn" title="Grid View"><i class="fas fa-th"></i></button>
+          <button class="view-btn" id="listViewBtn" title="List View"><i class="fas fa-list"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS INFO -->
+    <section class="section" style="padding-bottom:0.5rem">
+      <div class="results-info">
+        <p id="resultsCount"></p>
+        <div class="sort-group">
+          <label data-i18n="sort_by">Sort by:</label>
+          <select id="sortBy">
+            <option value="newest">Newest First</option>
+            <option value="deadline">Deadline Soon</option>
+            <option value="amount">Highest Amount</option>
+            <option value="easiest">Easiest to Apply</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHOLARSHIPS LIST -->
+    <section class="section scholarships-view" id="scholarshipsView"></section>
+
+    <!-- EMPTY STATE -->
+    <section class="section" id="emptyState" style="display:none">
+      <div class="empty-state">
+        <i class="fas fa-search"></i>
+        <h3 data-i18n="no_results">No scholarships found</h3>
+        <p data-i18n="no_results_desc">Try adjusting your filters or search terms.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- SCHOLARSHIP DETAIL MODAL -->
+  <div class="modal" id="scholarshipModal">
+    <div class="modal-content modal-large">
+      <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+      
+      <div class="modal-header">
+        <div class="modal-title-section">
+          <h2 id="modalTitle"></h2>
+          <div class="modal-badges">
+            <span class="badge-type" id="modalbadgeType"></span>
+            <span class="badge-difficulty" id="modalBadgeDifficulty"></span>
+          </div>
+        </div>
+        <div class="modal-quick-info">
+          <div class="qi-item"><strong>Amount:</strong> <span id="modalAmount"></span></div>
+          <div class="qi-item"><strong><i class="fas fa-calendar"></i> Deadline:</strong> <span id="modalDeadline"></span></div>
+          <div class="qi-item"><strong><i class="fas fa-clock"></i> Time:</strong> <span id="modalTime"></span></div>
+        </div>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="overview" data-i18n="tab_overview">Overview</button>
+        <button class="modal-tab" data-tab="eligibility" data-i18n="tab_eligibility">Eligibility</button>
+        <button class="modal-tab" data-tab="documents" data-i18n="tab_documents">Documents</button>
+        <button class="modal-tab" data-tab="guide" data-i18n="tab_guide">Form Guide</button>
+        <button class="modal-tab" data-tab="faq" data-i18n="tab_faq">FAQ</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="tab-content active" id="tabOverview">
+          <div class="info-section">
+            <h4 data-i18n="description">Description</h4>
+            <p id="modalDescription"></p>
+          </div>
+          <div class="info-section">
+            <h4 data-i18n="eligibility">Eligibility</h4>
+            <p id="modalEligibility"></p>
+          </div>
+          <div class="info-section">
+            <h4 data-i18n="tips">Tips for Success</h4>
+            <p id="modalTips"></p>
+          </div>
+          <div class="info-section">
+            <a id="modalLink" target="_blank" class="btn btn-primary"><i class="fas fa-external-link-alt"></i> <span data-i18n="official_page">Official Page</span></a>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tabEligibility">
+          <div class="eligibility-checklist" id="eligibilityChecklist"></div>
+        </div>
+
+        <div class="tab-content" id="tabDocuments">
+          <div class="documents-list" id="documentsList"></div>
+        </div>
+
+        <div class="tab-content" id="tabGuide">
+          <div class="form-guide" id="formGuide"></div>
+        </div>
+
+        <div class="tab-content" id="tabFaq">
+          <div class="faq-list" id="faqList"></div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="save-btn btn btn-outline" id="modalSaveBtn"><i class="far fa-star"></i> <span data-i18n="save">Save</span></button>
+        <button class="apply-btn btn btn-primary" id="modalApplyBtn"><i class="fas fa-paper-plane"></i> <span data-i18n="apply_now">Apply Now</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>ScholarHub</h4>
+        <p style="font-size:0.85rem;color:rgba(248,250,252,0.6);line-height:1.6">Your complete scholarship companion.</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="f_pages">Pages</h4>
+        <a href="index.html" data-i18n="f_home">Home</a>
+        <a href="scholarships.html" data-i18n="f_sch">Scholarships</a>
+        <a href="dashboard.html" data-i18n="f_dash">Dashboard</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="f_resources">Resources</h4>
+        <a href="documents.html" data-i18n="f_docs">Documents</a>
+        <a href="#" data-i18n="f_faq">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="f_contact">Contact</h4>
+        <a href="#">contact@scholarhub.com</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 ScholarHub. All rights reserved.</div>
+  </footer>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <div class="bottom-nav" id="bottomNav">
+    <div class="bottom-nav-inner">
+      <a href="index.html"><i class="fas fa-home"></i><span>Home</span></a>
+      <a href="scholarships.html" class="active"><i class="fas fa-graduation-cap"></i><span>Scholarships</span></a>
+      <a href="dashboard.html"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+      <a href="assistant.html"><i class="fas fa-robot"></i><span>Assistant</span></a>
+      <a href="documents.html"><i class="fas fa-file-alt"></i><span>Docs</span></a>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
